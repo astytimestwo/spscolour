@@ -1,0 +1,25 @@
+cmake_minimum_required(VERSION 3.20)
+project(spscolour LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(spscolour src/spscolour.cpp)
+target_include_directories(spscolour PUBLIC include)
+if(MSVC)
+  target_compile_options(spscolour PRIVATE /W4)
+else()
+  target_compile_options(spscolour PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+add_executable(spscolour_cli tools/spscolour.cpp)
+set_target_properties(spscolour_cli PROPERTIES OUTPUT_NAME spscolour)
+target_link_libraries(spscolour_cli PRIVATE spscolour)
+
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(spscolour_tests tests/main.cpp tests/spscolour_tests.cpp)
+  target_link_libraries(spscolour_tests PRIVATE spscolour)
+  add_test(NAME spscolour_tests COMMAND spscolour_tests)
+endif()
