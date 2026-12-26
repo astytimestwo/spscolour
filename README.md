@@ -1,12 +1,19 @@
-# spscolour
+# spscolour: fix wrong color tags in H.264 and HEVC without re-encoding
 
-A small C++20 library and command-line tool that reads and rewrites the colour description (primaries, transfer, matrix and range) in the sequence parameter sets of H.264 and HEVC streams. Every other bit of the stream stays as it was.
+Video looks washed out, too dark or slightly off because the file says the wrong thing about its colors? spscolour rewrites that label and leaves the picture alone. It reads and rewrites the colour description (primaries, transfer, matrix and full or limited range) in the sequence parameter sets (SPS) of H.264 and HEVC (H.265) streams. Every other bit stays as it was.
+
+```sh
+spscolour read hevc clip.hevc
+spscolour rewrite hevc clip.hevc fixed.hevc 1 1 1 limited     # mark it as BT.709, limited range
+```
+
+It is a small C++20 library and a command-line tool with no dependencies. It works on raw Annex B streams, not on MP4 or MKV files directly.
+
+**Have FFmpeg?** Then its `h264_metadata` and `hevc_metadata` filters do the same job. spscolour is for when you don't, such as in Android native code behind MediaCodec.
 
 ## Why
 
 Hardware encoders, such as the ones behind Android's MediaCodec, write these fields from a handful of settings. Some descriptions can't be expressed that way at all, for example "primaries unspecified, matrix BT.2020", and different devices write different values for the same request. If you record with a hardware encoder and need the file to say exactly what you rendered, you have to patch the encoder's output yourself. This library does that on the stream as the encoder hands it over, before it goes into a container.
-
-FFmpeg's `h264_metadata` and `hevc_metadata` bitstream filters can do the same job when FFmpeg is available. This is for when it isn't: one header, one source file, no dependencies, small enough for Android native code.
 
 ## What it does
 
